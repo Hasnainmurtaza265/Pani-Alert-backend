@@ -21,6 +21,8 @@ router.post('/',authorize('resident','water_authority','super_admin'),async(req,
   });
   await IncidentTimeline.create({incident:incident._id,action:'INCIDENT_CREATED',newStatus:incident.status,note:'Initial report submitted',performedBy:req.user._id,performedByRole:req.user.role});
   getIO().to('role:water_authority').emit('incident:new',incident);
+  // Push newly reported water issues to every connected authenticated map client.
+  getIO().emit('incident:new',incident);
   res.status(201).json({success:true,data:incident});
  }catch(e){next(e);}
 });
@@ -47,6 +49,7 @@ router.patch('/:id/status',authorize('water_authority','super_admin'),async(req,
   const previousStatus=incident.status;incident.status=status;await incident.save();
   await IncidentTimeline.create({incident:incident._id,action:'STATUS_CHANGED',previousStatus,newStatus:status,note,performedBy:req.user._id,performedByRole:req.user.role});
   getIO().to(`user:${incident.reporter}`).emit('incident:status_updated',{incidentId:incident.incidentId,previousStatus,newStatus:status});
+  getIO().emit('incident:updated',incident);
   res.json({success:true,data:incident});
  }catch(e){next(e);}
 });
