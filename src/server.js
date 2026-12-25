@@ -16,6 +16,8 @@ import passportRoutes from './routes/passport.routes.js';
 import errorHandler from './middleware/errorHandler.js';
 dotenv.config();
 const app=express();
+// Vercel runs behind a trusted proxy; honor its forwarded client IP for rate limiting.
+app.set('trust proxy', 1);
 const httpServer=http.createServer(app);
 initSocket(httpServer);
 app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
