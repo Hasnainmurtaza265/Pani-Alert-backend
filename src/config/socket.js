@@ -3,7 +3,8 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 let io;
 export const initSocket=(httpServer)=>{
- io=new Server(httpServer,{cors:{origin:(process.env.CLIENT_URL||'http://localhost:5173').split(',').map(x=>x.trim()),methods:['GET','POST','PATCH','PUT','DELETE'],credentials:true}});
+ const allowedOrigins=new Set(['https://paanialert.vercel.app',...(process.env.CLIENT_URL||'http://localhost:5173').split(',').map(x=>x.trim()).filter(Boolean)]);
+ io=new Server(httpServer,{cors:{origin:(origin,callback)=>{if(!origin||allowedOrigins.has(origin))return callback(null,true);return callback(new Error(`Socket CORS blocked for origin: ${origin}`));},methods:['GET','POST','PATCH','PUT','DELETE'],credentials:true}});
  io.use(async(socket,next)=>{
   try{
    const token=socket.handshake.auth?.token;
