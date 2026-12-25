@@ -7,7 +7,7 @@ export const protect = async (req, res, next) => {
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
             return res.status(401).json({ message: 'Not authorized: missing token' });
         }
-        // hello
+        // hello world
 
         const token = authHeader.split(' ')[1];
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
